@@ -12,6 +12,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useFonts, Inter_500Medium } from "@expo-google-fonts/inter";
 import { Provider } from "../context/auth";
+import { CartProvider } from '../context/cart/CartContext';
 
 
 export default function RootLayout() {
@@ -36,7 +37,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider value={DefaultTheme}>
         <Provider>
+        <CartProvider>
           <Slot />
+        </CartProvider>
         </Provider>
       </ThemeProvider>
     </SafeAreaProvider>

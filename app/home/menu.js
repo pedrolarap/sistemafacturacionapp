@@ -1,209 +1,103 @@
 import { ScrollView, StyleSheet } from "react-native";
 import { BorderRadiuses, Card, GridList, Spacings, TextField, Text, View, Image, Button, Colors, Stepper } from "react-native-ui-lib";
 import { TouchableOpacity } from "react-native-gesture-handler";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useContext } from "react";
 import Icon from 'react-native-vector-icons/Feather';
+import { useRouter } from "expo-router";
 
 import DialogContent from "../../components/dialog/DialogContent";
 import Divider from "../../components/divider/Divider";
 import Chip from "../../components/chip/Chip";
+import CartContext from "../../context/cart/CartContext";
 
+export default function ProductList() {
+  const [isVisible, setIsVisible] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [quantity, setQuantity] = useState(1);
+  const router = useRouter();
+  const { addToCart } = useContext(CartContext);
 
-const products = [
-  {
-    id: 'a',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 1
-    },
-    mediaUrl: 'https://images.pexels.com/photos/248412/pexels-photo-248412.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=200'
-  },
-  {
-    id: 'b',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 2
-    },
-    mediaUrl: 'https://images.pexels.com/photos/3737604/pexels-photo-3737604.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=200'
-  },
-  {
-    id: 'c',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 1
-    },
-    mediaUrl: 'https://images.pexels.com/photos/3685538/pexels-photo-3685538.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=200'
-  },
-  {
-    id: 'd',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'Out of Stock',
-      quantity: 0
-    },
-    mediaUrl: 'https://images.pexels.com/photos/4202467/pexels-photo-4202467.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=200'
-  },
-  {
-    id: 'e',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 3
-    },
-    mediaUrl: 'https://static.wixstatic.com/media/cda177_f9de629d8c97416f82b398725bd49918.jpg_128'
-  },
-  {
-    id: 'f',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'statu',
-      status: 'Out of Stock',
-      quantity: 0
-    },
-    mediaUrl: 'https://static.wixstatic.com/media/cda177_1782572f1dfc49d397e830918d912568.jpg_128'
-  },
-  {
-    id: 'g',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 10
-    },
-    mediaUrl: 'https://static.wixstatic.com/media/cda177_03906910d07749199b09e443ce9fed6c.jpg_128'
-  },
-  {
-    id: 'h',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 11
-    },
-    mediaUrl: 'https://static.wixstatic.com/media/cda177_9d3e5b8fc70e4d2997806ece35e7de54.jpg_128'
-  },
-  {
-    id: 'i',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 10
-    },
-    mediaUrl: 'https://static.wixstatic.com/media/cda177_db24e0568cdc4a82be0a8559fb123b55.jpg_128'
-  },
-  {
-    id: 'j',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 2
-    },
-    mediaUrl: 'https://static.wixstatic.com/media/cda177_085a5f9575ba4b208f6091b26cbda4c4.jpg_128'
-  },
-  {
-    id: 'k',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 8
-    },
-    mediaUrl: 'https://static.wixstatic.com/media/cda177_82d66fece3e54a7aa10d49bda4d98259.jpg_128'
-  },
-  {
-    id: 'l',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 8
-    },
-    mediaUrl: 'https://static.wixstatic.com/media/84770f_c611ded729fd4461a1bb57134d4e9dd2.png_128'
-  },
-  {
-    id: 'm',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 3
-    },
-    mediaUrl: 'https://images.pexels.com/photos/3612182/pexels-photo-3612182.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=150'
-  },
-  {
-    id: 'n',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 22
-    },
-    mediaUrl: 'https://images.pexels.com/photos/4841529/pexels-photo-4841529.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=150'
-  },
-  {
-    id: 'o',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 10
-    },
-    mediaUrl: 'https://images.pexels.com/photos/4173450/pexels-photo-4173450.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=150'
-  },
-  {
-    id: 'p',
-    name: 'I\'m a Product',
-    formattedPrice: '$19.99',
-    inventory: {
-      trackingMethod: 'status',
-      status: 'In Stock',
-      quantity: 10
-    },
-    mediaUrl: 'https://images.pexels.com/photos/10513273/pexels-photo-10513273.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=150'
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('https://backendsistemafacturacion-production.up.railway.app/api/products/fetchallproducts/');
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      console.log(data);
+      setProducts(data);
+    } catch (err) {
+      setError(err.message);
+      console.error('Error fetching products:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleProductPress = (product) => {
+    setSelectedProduct(product);
+    setQuantity(1); // Reset quantity to 1 when a new product is selected
+    setIsVisible(true);
+  };
+
+  const handleAddToCart = () => {
+    if (selectedProduct && quantity > 0) {
+      addToCart({
+        id: selectedProduct.id || selectedProduct._id,
+        product_name: selectedProduct.product_name,
+        s_price: selectedProduct.s_price,
+        o_price: selectedProduct.o_price,
+        image: selectedProduct.image,
+        quantity: quantity
+      });
+      setIsVisible(false);
+      setQuantity(1);
+      
+      // Opcional: navegar al carrito automáticamente
+      // router.push('/cart/list');
+    }
+  };
+
+  if (loading) {
+    return (
+      <View center flex>
+        <Text>Loading products...</Text>
+      </View>
+    );
   }
-];
 
-export default function Menu() {
-  const [isVisible, setIsVisible] = useState(false)
+  if (error) {
+    return (
+      <View center flex>
+        <Text $textDanger>Error: {error}</Text>
+        <Button label="Retry" onPress={fetchProducts} marginT-10 />
+      </View>
+    );
+  }
+
   return (
     <View>
       <GridList
         data={products}
-        renderItem={({ item }) => <CardItem item={item} onPress={() => setIsVisible(true)} />}
-        keyExtractor={item => item.id}
+        renderItem={({ item }) => <CardItem item={item} onPress={() => handleProductPress(item)} />}
+        keyExtractor={item => item.id?.toString() || item._id?.toString()}
         numColumns={2}
         itemSpacing={Spacings.s5}
         listPadding={Spacings.s5}
         contentContainerStyle={{ marginBottom: Spacings.s6 }}
         ListHeaderComponent={
           <TextField
-            placeholder="Cari Produk"
-            // onChangeText={onChangeText}
+            placeholder="Buscar Producto"
             containerStyle={styles.textField}
             trailingAccessory={<Icon name="search" size={24} />}
             fieldStyle={styles.textFieldInner}
@@ -211,95 +105,137 @@ export default function Menu() {
         }
       />
 
-      <DialogContent isVisible={isVisible} title="Ayam Bakar" onDismiss={() => setIsVisible(false)}>
-        <Content onDismiss={() => setIsVisible(false)} />
-      </DialogContent>
+      {selectedProduct && (
+        <DialogContent 
+          isVisible={isVisible} 
+          title={selectedProduct.product_name} 
+          onDismiss={() => setIsVisible(false)}
+        >
+          <Content 
+            product={selectedProduct} 
+            quantity={quantity}
+            setQuantity={setQuantity}
+            onAddToCart={handleAddToCart}
+            onDismiss={() => setIsVisible(false)} 
+          />
+        </DialogContent>
+      )}
     </View>
   );
 }
 
 const CardItem = ({ item, onPress }) => {
+  const productName = item.product_name || 'Product';
+  const productPrice = item.s_price ? `$${parseFloat(item.s_price).toFixed(2)}` : '$0.00';
+  const productImage = item.image || item.mediaUrl || item.thumbnail || 'https://via.placeholder.com/150';
+  const stockStatus = item.qty > 0 ? 'En Stock' : 'Sin Stock';
+
   return (
     <TouchableOpacity onPress={onPress}>
       <Card flex>
-        <Card.Section imageSource={{ uri: item.mediaUrl }} imageStyle={styles.itemImage} />
+        <Card.Section imageSource={{ uri: productImage }} imageStyle={styles.itemImage} />
         <View padding-s2>
-          <Text $textDefault>{item.name}</Text>
-          <Text $textDefault>{item.formattedPrice}</Text>
-          {item.inventory.status === 'Out of Stock' && (
-            <Text text90M $errorColor>
-              {item.inventory.status}
-            </Text>
-          )}
+          <Text $textDefault>{productName}</Text>
+          <Text $textDefault>{productPrice}</Text>
+          <Text text90 style={item.qty > 0 ? styles.inStock : styles.outOfStock}>
+            {stockStatus} ({item.qty})
+          </Text>
         </View>
       </Card>
     </TouchableOpacity>
-  )
-}
+  );
+};
 
-
-const Content = ({ onDismiss }) => {
-  const [active, setActive] = useState('')
-  const uri = 'https://images.pexels.com/photos/248412/pexels-photo-248412.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=200'
-
-  const handleAddToCart = () => {
-    onDismiss()
-  }
+const Content = ({ product, quantity, setQuantity, onAddToCart, onDismiss }) => {
+  const [active, setActive] = useState('');
+  
+  const productImage = product.image || product.mediaUrl || product.thumbnail || 'https://via.placeholder.com/150';
+  const productDescription = product.description || 'No hay descripción disponible';
+  const productStock = product.qty || product.stock || 0;
+  const productPrice = product.s_price ? `$${parseFloat(product.s_price).toFixed(2)}` : '$0.00';
+  const totalPrice = (parseFloat(product.s_price || 0) * quantity).toFixed(2);
 
   const chips = useMemo(() => [
     {
-      label: 'Chips 1',
-      active: active === 'Chips 1',
+      label: 'Pequeño',
+      active: active === 'Pequeño',
     },
     {
-      label: 'Chips 2',
-      active: active === 'Chips 2',
+      label: 'Mediano',
+      active: active === 'Mediano',
     },
     {
-      label: 'Chips 3',
-      active: active === 'Chips 3',
+      label: 'Grande',
+      active: active === 'Grande',
     },
-  ], [active])
+  ], [active]);
 
   return (
     <View height="91%">
-      <Image cover source={{ uri: uri }} marginB-20 />
+      <Image cover source={{ uri: productImage }} marginB-20 />
       <ScrollView style={{ flex: 1 }}>
         <View marginH-20 marginB-20>
-          <Text style={styles.titleSection} text70 marginB-10>Description</Text>
-          <Text>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text eve</Text>
+          <Text style={styles.titleSection} text70 marginB-10>Descripción</Text>
+          <Text>{productDescription}</Text>
         </View>
+        
         <View marginH-20 marginB-20>
-          <Text style={styles.titleSection} text70 marginB-10>Varian</Text>
+          <Text style={styles.titleSection} text70 marginB-10>Variantes</Text>
           <View style={styles.chipWrapper}>
-            {chips?.map((c, idx) => (<Chip key={idx} label={c.label} active={c.active} onPress={() => setActive(c.label)} />))}
+            {chips?.map((c, idx) => (
+              <Chip key={idx} label={c.label} active={c.active} onPress={() => setActive(c.label)} />
+            ))}
           </View>
         </View>
+        
         <View marginH-20 marginB-20>
-          <Text style={styles.titleSection} text70 marginB-10>Stok</Text>
-          <Text>50</Text>
+          <Text style={styles.titleSection} text70 marginB-10>Stock Disponible</Text>
+          <Text>{productStock} unidades</Text>
         </View>
+        
         <View marginH-20 marginB-20>
-          <Text style={styles.titleSection} text70 marginB-10>Harga</Text>
-          <Text>Rp 50.000</Text>
+          <Text style={styles.titleSection} text70 marginB-10>Precio Unitario</Text>
+          <Text style={styles.priceText}>{productPrice}</Text>
         </View>
-      </ScrollView >
+
+        <View marginH-20 marginB-20>
+          <Text style={styles.titleSection} text70 marginB-10>Cantidad</Text>
+          <Stepper 
+            minValue={1} 
+            maxValue={productStock}
+            value={quantity}
+            onValueChange={setQuantity}
+          />
+        </View>
+
+        <View marginH-20 marginB-20>
+          <Text style={styles.titleSection} text70 marginB-10>Precio Total</Text>
+          <Text style={styles.totalPriceText}>${totalPrice}</Text>
+        </View>
+      </ScrollView>
+      
       <View height={80}>
         <Divider />
         <View style={styles.action}>
-          <Stepper minValue={0} />
+          <Stepper 
+            minValue={1} 
+            maxValue={productStock}
+            value={quantity}
+            onValueChange={setQuantity}
+          />
           <Button
-            label="Tambah ke Keranjang"
-            onPress={handleAddToCart}
+            label={`Agregar (${quantity})`}
+            onPress={onAddToCart}
             size={Button.sizes.medium}
             backgroundColor={Colors.$iconPrimary}
             iconSource={() => <Icon name="shopping-cart" size={16} color="#fff" style={styles.iconCart} />}
+            disabled={productStock === 0}
           />
         </View>
       </View>
-    </View >
-  )
-}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   textField: {
@@ -316,7 +252,9 @@ const styles = StyleSheet.create({
     height: 85,
     borderRadius: BorderRadiuses.br10
   },
-  titleSection: { fontWeight: 'bold' },
+  titleSection: { 
+    fontWeight: 'bold' 
+  },
   chipWrapper: {
     flexDirection: 'row',
     gap: 12,
@@ -330,5 +268,23 @@ const styles = StyleSheet.create({
   },
   iconCart: {
     marginRight: 12
+  },
+  inStock: {
+    color: 'green',
+    fontSize: 12
+  },
+  outOfStock: {
+    color: 'red',
+    fontSize: 12
+  },
+  priceText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: Colors.$iconPrimary
+  },
+  totalPriceText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: Colors.$textDanger
   }
 });
